@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+  binaryTargets = ["native", "linux-musl", "linux-musl-arm64-openssl-1.1.x", "linux-musl-arm64-openssl-3.0.x", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CourseType {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  icon        String?
+  contents    Content[]
+  createdAt   DateTime  @default(now())
+}
+
+model Content {
+  id           Int        @id @default(autoincrement())
+  title        String
+  description  String?
+  type         String     // "PDF" | "VIDEO"
+  fileUrl      String     // Path to stored file
+  thumbnailUrl String?    // Implementation optional
+  courseTypeId Int
+  courseType   CourseType @relation(fields: [courseTypeId], references: [id])
+  status       String     @default("PUBLISHED") // "PUBLISHED" | "DRAFT"
+  chapters     ContentChapter[]
+  createdAt    DateTime   @default(now())
+}
+
+model ContentChapter {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  videoUrl    String?
+  pdfUrl      String?
+  pptUrl      String?
+  contentId   Int
+  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model PlatformConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String   // JSON string or plain text
+  type      String   @default("text") // "text", "image", "json"
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    image: web-znbg:v1.0
+    container_name: web-znbg-app
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount data directory for persistence (copy your dev.db to ./data/dev.db first!)
+      - ./data:/app/data
+      # Mount uploads for persistence
+      - ./data/uploads:/app/public/uploads
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:./data/dev.db
+    restart: unless-stopped
